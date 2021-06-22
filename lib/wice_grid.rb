@@ -617,7 +617,7 @@ module Wice
         relation = @relation
                    .joins(@ar_options[:joins])
                    .includes(@ar_options[:include])
-                   .order(@ar_options[:order])
+                   .order(Arel.sql(@ar_options[:order]))
                    .merge(@ar_options[:conditions])
 
         relation = add_references relation
