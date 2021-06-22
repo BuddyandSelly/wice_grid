@@ -4,7 +4,7 @@ module Wice
       # if there's a hash of hashes, the original structure and the
       # returned structure should not contain any shared deep hashes
       def deep_clone(hash)  #:nodoc:
-        cloned = hash.clone
+        cloned = (hash.try(:permit!).try(:to_h) || hash).clone     
         cloned.keys.each do |k|
           if cloned[k].is_a?(Hash)
             cloned[k] = Wice::WgHash.deep_clone cloned[k]
