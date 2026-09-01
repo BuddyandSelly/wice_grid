@@ -54,7 +54,10 @@ module Wice
     end
 
     def init_columns_of_table(model) #:nodoc:
-      self[model] = HashWithIndifferentAccess.new(model.columns.index_by(&:name))
+      # WiceGrid annotates columns with a back reference to their model, and
+      # ActiveRecord freezes the column objects it hands out, so work on copies.
+      columns = model.columns.map(&:dup)
+      self[model] = HashWithIndifferentAccess.new(columns.index_by(&:name))
       @by_table_names[model.table_name] = self[model]
       self[model].each_value { |c| c.model = model }
     end

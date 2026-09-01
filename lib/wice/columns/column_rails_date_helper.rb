@@ -7,7 +7,7 @@ module Wice
       include Wice::Columns::CommonStandardDateDatetimeMixin
 
       def chunk_names #:nodoc:
-        %w(year month day)
+        %w[year month day]
       end
 
       def do_render(params) #:nodoc:
@@ -19,10 +19,13 @@ module Wice
 
       # name_and_id_from_options in Rails Date helper does not substitute '.' with '_'
       # like all other simpler form helpers do. Thus, overriding it here.
+      # simplecov:disable - ActionView::Helpers::DateHelper stopped calling this
+      # in Rails 5.1, when it moved to DateTimeSelector
       def name_and_id_from_options(options, type)  #:nodoc:
         options[:name] = (options[:prefix] || DEFAULT_PREFIX) + (options[:discard_type] ? '' : "[#{type}]")
         options[:id] = options[:name].gsub(/([\[\(])|(\]\[)/, '_').gsub(/[\]\)]/, '').gsub(/\./, '_').gsub(/_+/, '_')
       end
+      # simplecov:enable
 
 
       def has_auto_reloading_calendar? #:nodoc:

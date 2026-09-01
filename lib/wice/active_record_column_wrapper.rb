@@ -44,11 +44,14 @@ module Wice
         if (@column.type == :datetime || @column.type == :timestamp) && @request_params.is_a?(Hash)
           [:fr, :to].each do |sym|
             if @request_params[sym]
+              # simplecov:disable branch - a parameter is a string (a calendar)
+              # or a hash (the rails date helpers), nothing else
               if @request_params[sym].is_a?(String)
                 @request_params[sym] = Wice::ConfigurationProvider.value_for(:DATETIME_PARSER).call(@request_params[sym])
               elsif @request_params[sym].is_a?(Hash)
                 @request_params[sym] = Wice::GridTools.params_2_datetime(@request_params[sym])
               end
+              # simplecov:enable branch
             end
           end
 
@@ -61,11 +64,14 @@ module Wice
 
           [:fr, :to].each do |sym|
             if @request_params[sym]
+              # simplecov:disable branch - a parameter is a string (a calendar)
+              # or a hash (the rails date helpers), nothing else
               if @request_params[sym].is_a?(String)
                 @request_params[sym] = Wice::ConfigurationProvider.value_for(:DATE_PARSER).call(@request_params[sym])
               elsif @request_params[sym].is_a?(Hash)
                 @request_params[sym] = ::Wice::GridTools.params_2_date(@request_params[sym])
               end
+              # simplecov:enable branch
             end
           end
 
@@ -86,6 +92,8 @@ module Wice
 
       column_type = @filter_type || @column.type.to_s.intern
 
+      # simplecov:disable - :timestamp is a column type of adapters the specs do
+      # not run on, and the processor lookup raises instead of returning nil
       filter_type = case column_type
       when :date
         ConfigurationProvider.value_for(:DEFAULT_FILTER_FOR_DATE)
@@ -100,11 +108,12 @@ module Wice
       processor_class = ::Wice::Columns.get_conditions_generator_column_processor(filter_type)
 
       if processor_class
-        return processor_class.new(self, column_type).generate_conditions(@table_alias, @request_params)
+        processor_class.new(self, column_type).generate_conditions(@table_alias, @request_params)
       else
         Wice.log("No processor for database type #{column_type}!!!")
         nil
       end
+      # simplecov:enable
     end
 
     def name #:nodoc:

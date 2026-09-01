@@ -24,7 +24,7 @@ module Wice #:nodoc:
             end
 
             if !value.is_a?(Array) || value.size != 2
-              ail common_error_prefix +
+              raise common_error_prefix +
                 'A value of Wice::Defaults::ADDITIONAL_COLUMN_PROCESSORS should be a a 2-element array!'
             end
 
@@ -85,7 +85,7 @@ module Wice #:nodoc:
       end
 
       def require_columns
-        Wice::Columns::COLUMN_PROCESSOR_INDEX.values.uniq do |column_source_file|
+        Wice::Columns::COLUMN_PROCESSOR_INDEX.values.uniq.each do |column_source_file|
           require "wice/columns/#{column_source_file}.rb"
         end
       end
@@ -244,10 +244,6 @@ module Wice #:nodoc:
 
       def form_parameter_template(v) #:nodoc:
         { @grid.name => { f: { self.attribute_name_fully_qualified_for_all_but_main_table_columns => v } } }.to_query
-      end
-
-      def form_parameter_name(v) #:nodoc:
-        form_parameter_template_hash(v).to_query
       end
 
       def name_out_of_template(s) #:nodoc:

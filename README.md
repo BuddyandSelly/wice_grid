@@ -1,6 +1,5 @@
 [![Version](http://img.shields.io/gem/v/wice_grid.svg)](https://rubygems.org/gems/wice_grid)
-[![Build](https://travis-ci.org/leikind/wice_grid.svg)](https://travis-ci.org/leikind/wice_grid)
-[![Inline docs](http://inch-ci.org/github/leikind/wice_grid.svg?branch=rails3)](http://inch-ci.org/github/leikind/wice_grid/branch/rails3)
+[![Build](https://github.com/BuddyandSelly/wice_grid/actions/workflows/tests.yml/badge.svg)](https://github.com/BuddyandSelly/wice_grid/actions/workflows/tests.yml)
 [![License](http://img.shields.io/badge/license-MIT-yellowgreen.svg)](#license)
 
 <!-- let's disable for a while ;-)
@@ -1511,6 +1510,29 @@ def index
   end
 end
 ```
+
+## Development
+
+The gem is developed and tested against the Ruby version in
+[.ruby-version](.ruby-version) and supports Ruby >= 3.2 with Rails >= 7.0.
+
+```bash
+bundle install
+bundle exec rspec    # specs, including the coverage check
+bundle exec rubocop  # style
+bundle exec rake     # both of the above
+```
+
+The specs run inside a minimal Rails application (`spec/support/rails_app.rb`), because
+the grid is wired into ActionView, ActionController and ActiveRecord by the railtie of the
+gem. They are measured with [SimpleCov](https://github.com/simplecov-ruby/simplecov):
+line and branch coverage of everything in `lib/` have to stay at 100%, and the suite fails
+otherwise. The HTML report is written to `coverage/index.html`, and CI comments both
+percentages on every pull request.
+
+The few places that cannot be reached from a spec - dead code, compatibility branches for
+older Rails versions, and code that only runs on database adapters other than the one the
+specs use - carry a `# simplecov:disable` comment naming the reason.
 
 ## Bug reports
 

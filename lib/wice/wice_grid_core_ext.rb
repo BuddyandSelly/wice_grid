@@ -4,6 +4,10 @@ module Wice
       # if there's a hash of hashes, the original structure and the
       # returned structure should not contain any shared deep hashes
       def deep_clone(hash)  #:nodoc:
+        # Since Rails 5 controller params are ActionController::Parameters and
+        # not a Hash. The grid only reads them to build its own links and
+        # queries, so all of them are needed, permitted or not.
+        hash = hash.to_unsafe_h if hash.respond_to?(:to_unsafe_h)
         cloned = hash.clone
         cloned.keys.each do |k|
           if cloned[k].is_a?(Hash)
@@ -114,8 +118,10 @@ module ActionView #:nodoc:
     module TagHelper #:nodoc:
       def public_tag_options(options, escape = true) #:nodoc:
         # errors with rails 4.2.8
+        # simplecov:disable - the fallback for Rails before 5.1
         if !defined?(tag_builder) || respond_to?(:tag_options)
           tag_options(options, escape)
+        # simplecov:enable
         else
           # Rails 5.1 uses TagBuilder
           tag_builder.tag_options(options, escape)

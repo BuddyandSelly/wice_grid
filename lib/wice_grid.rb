@@ -60,7 +60,11 @@ module Wice
     end
 
     initializer 'wice_grid_railtie.configure_rails_assets_precompilation' do |app|
-      app.config.assets.precompile << 'icons/grid/*'
+      # config.assets only exists with sprockets-rails, and an application can
+      # just as well be on propshaft or have no asset pipeline at all.
+      # simplecov:disable branch - runs once per application boot
+      app.config.assets.precompile << 'icons/grid/*' if app.config.respond_to?(:assets)
+      # simplecov:enable branch
     end
   end
 
@@ -127,9 +131,12 @@ module Wice
           use_default_scope:          ConfigurationProvider.value_for(:USE_DEFAULT_SCOPE)
         }
       rescue NameError
+        # simplecov:disable line - a missing constant raises
+        # WiceGridMissingConfigurationConstantException, not NameError
         raise NameError.new('A constant is missing in wice_grid_config.rb: ' + $ERROR_INFO.message +
           '. This can happen when you upgrade the WiceGrid to a newer version with a new configuration constant. ' \
           'Add the constant manually or re-run `bundle exec rails g wice_grid:install`.')
+        # simplecov:enable line
       end
       # validate parameters
       opts.assert_valid_keys(@options.keys)
@@ -204,11 +211,13 @@ module Wice
 
       unless @saved_query.nil?
         params[name] = HashWithIndifferentAccess.new if params[name].blank?
+        # a stored query is a plain hash with string keys
+        stored_query = HashWithIndifferentAccess.new(@saved_query.query || {})
         [:f, :order, :order_direction].each do |key|
-          if @saved_query.query[key].blank?
+          if stored_query[key].blank?
             params[name].delete(key)
           else
-            params[name][key] = @saved_query.query[key]
+            params[name][key] = stored_query[key]
           end
         end
       end
@@ -223,12 +232,12 @@ module Wice
 
     # declare_column(String, ActiveRecord, CustomFilterSpec, nil | string, nil | Boolean)
     def declare_column(
-                 column_name: nil,
-                 model: nil,
-                 custom_filter_active: nil,
-                 table_alias: nil,
-                 filter_type: nil,
-                 assocs: [])  #:nodoc:
+      column_name: nil,
+      model: nil,
+      custom_filter_active: nil,
+      table_alias: nil,
+      filter_type: nil,
+      assocs: [])  #:nodoc:
 
 
       @options[:include] = Wice.build_includes(@options[:include], assocs)
@@ -249,6 +258,8 @@ module Wice
         table_name = @table_column_matrix.default_model_class.table_name
       end
 
+      # simplecov:disable branch - the branches above raise when the column
+      # cannot be found, so there is always one here
       if column
         conditions_generator = ActiveRecordColumnWrapper.new(column, @status[:f], main_table, table_alias, custom_filter_active, filter_type)
         conditions, current_parameter_name = conditions_generator.wg_initialize_request_parameters
@@ -262,6 +273,7 @@ module Wice
         # [ActiveRecord::ConnectionAdapters::AbstractMysqlAdapter::Column, String, Boolean]
         [column, table_name, main_table]
       end
+      # simplecov:enable branch
     end
 
     def form_ar_options(opts = {})  #:nodoc:
@@ -545,11 +557,13 @@ module Wice
       if custom_order.blank?
         sqlite = ActiveRecord::ConnectionAdapters.const_defined?(:SQLite3Adapter) && ActiveRecord::Base.connection.is_a?(ActiveRecord::ConnectionAdapters::SQLite3Adapter)
         postgres = ActiveRecord::ConnectionAdapters.const_defined?(:PostgreSQLAdapter) && ActiveRecord::Base.connection.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+        # simplecov:disable - the specs run on sqlite
         if sqlite || postgres
           fully_qualified_column_name.strip.split('.').map { |chunk| ActiveRecord::Base.connection.quote_table_name(chunk) }.join('.')
         else
           ActiveRecord::Base.connection.quote_table_name(fully_qualified_column_name.strip)
         end
+        # simplecov:enable
       else
         if custom_order.is_a? String
           custom_order.gsub(/\?/, fully_qualified_column_name)

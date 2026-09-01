@@ -1,5 +1,5 @@
 module Wice
-  class <<self
+  class << self
     # Used in routes.rb to define routes to the query processing controller.
     # Parameters:
     # * map - the context of the routes execution (instance of <tt>ActionDispatch::Routing::Mapper</tt>).
@@ -29,7 +29,7 @@ module Wice
           end
           @notification_messages = NlMessage['query_deleted_message']
         else
-          @error_messages = sq.errors.full_raw_messages.join(' ')
+          @error_messages = sq.errors.full_messages.join(' ')
         end
       end
 
@@ -38,12 +38,15 @@ module Wice
 
     def create_saved_query  #:nodoc:
       init
+      # A plain hash: ActionController::Parameters (and any hash with
+      # indifferent access) is not among the classes YAML column
+      # serialization is allowed to dump.
       query_params = if params[@grid_name]
-        params[@grid_name]
+        params[@grid_name].to_unsafe_h.to_hash
       else
         {}
       end
-      query_params.delete(:page)
+      query_params.delete('page')
 
       @saved_query = @query_store_model.new
 
@@ -57,7 +60,7 @@ module Wice
         @grid_title_id = "#{@grid_name}_title"
         @notification_messages = NlMessage['query_saved_message']
       else
-        @error_messages = @saved_query.errors.map { |_, msg| msg }.join(' ')
+        @error_messages = @saved_query.errors.map(&:message).join(' ')
       end
 
       render_asyns_result
