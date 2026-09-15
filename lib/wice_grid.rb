@@ -346,7 +346,7 @@ module Wice
           relation = @relation
                      .includes(@ar_options[:include])
                      .joins(@ar_options[:joins])
-                     .order(@ar_options[:order])
+                     .order(order_clause)
                      .group(@ar_options[:group])
                      .merge(@ar_options[:conditions])
           relation = add_references relation
@@ -359,7 +359,7 @@ module Wice
                      .per(@ar_options[:per_page])
                      .includes(@ar_options[:include])
                      .joins(@ar_options[:joins])
-                     .order(@ar_options[:order])
+                     .order(order_clause)
                      .group(@ar_options[:group])
                      .merge(@ar_options[:conditions])
 
@@ -631,7 +631,7 @@ module Wice
         relation = @relation
                    .joins(@ar_options[:joins])
                    .includes(@ar_options[:include])
-                   .order(@ar_options[:order])
+                   .order(order_clause)
                    .merge(@ar_options[:conditions])
 
         relation = add_references relation
@@ -644,6 +644,14 @@ module Wice
       query = @query_store_model.find_by_id_and_grid_name(query_id, self.name)
       Wice.log("Query with id #{query_id} for grid '#{self.name}' not found!!!") if query.nil?
       query
+    end
+
+    # From Rails 6 ActiveRecord refuses a raw SQL string in order() unless it is
+    # wrapped, to keep unchecked input out of the query. The clause is built by
+    # the grid from its own declared columns, not from a request parameter.
+    def order_clause #:nodoc:
+      order = @ar_options[:order]
+      order.is_a?(String) ? Arel.sql(order) : order
     end
 
     def use_default_or_unscoped #:nodoc:

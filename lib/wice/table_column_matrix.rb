@@ -54,12 +54,26 @@ module Wice
     end
 
     def init_columns_of_table(model) #:nodoc:
-      # WiceGrid annotates columns with a back reference to their model, and
-      # ActiveRecord freezes the column objects it hands out, so work on copies.
-      columns = model.columns.map(&:dup)
+      # Read the columns from the schema cache rather than from model.columns:
+      # globalize puts the translated columns in ignored_columns, which takes
+      # them out of model.columns, and the grid still has to render and filter
+      # them. WiceGrid also annotates columns with a back reference to their
+      # model, and ActiveRecord freezes the column objects it hands out, so
+      # work on copies either way.
+      columns = schema_columns(model).map(&:dup)
       self[model] = HashWithIndifferentAccess.new(columns.index_by(&:name))
       @by_table_names[model.table_name] = self[model]
       self[model].each_value { |c| c.model = model }
+    end
+
+    # with_connection arrived in Rails 7.2; the gem still supports 7.0 and 7.1,
+    # where the connection is checked out for the duration of the request.
+    def schema_columns(model) #:nodoc:
+      if model.respond_to?(:with_connection)
+        model.with_connection { |connection| connection.schema_cache.columns(model.table_name) }
+      else
+        model.connection.schema_cache.columns(model.table_name)
+      end
     end
 
     alias_method :<<, :init_columns_of_table
