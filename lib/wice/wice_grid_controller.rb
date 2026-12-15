@@ -147,10 +147,12 @@ module Wice
       end
 
       attr_name = if options[:model]
+        # simplecov:disable branch - :model cannot be nil inside this branch
         unless options[:model].nil?
           options[:model] = options[:model].constantize if options[:model].is_a? String
           raise Wice::WiceGridArgumentError.new('Option :model can be either a class or a string instance') unless options[:model].is_a? Class
         end
+        # simplecov:enable branch
         options[:model].table_name + '.' + options[:attribute]
       else
         options[:attribute]

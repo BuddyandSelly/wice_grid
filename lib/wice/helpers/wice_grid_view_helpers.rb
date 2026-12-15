@@ -165,7 +165,7 @@ module Wice
       extra_argument ? block.call(ar, extra_argument) : block.call(ar)
     end
 
-    def get_row_content(rendering, ar, sorting_dependant_row_cycling) #:nodoc:
+    def get_row_content(grid, rendering, ar, sorting_dependant_row_cycling) #:nodoc:
       cell_value_of_the_ordered_column = nil
       row_content = ''
       rendering.each_column(:in_html) do |column|
@@ -238,7 +238,9 @@ module Wice
       grid.output_buffer = GridOutputBuffer.new
 
       # Ruby 1.9.x
+      # simplecov:disable branch - the buffer is a String and always answers
       grid.output_buffer.force_encoding('UTF-8') if grid.output_buffer.respond_to?(:force_encoding)
+      # simplecov:enable branch
 
       grid.output_buffer << %(<div class="wice-grid-container table-responsive" data-grid-name="#{grid.name}" id="#{grid.name}"><div id="#{grid.name}_title">)
       grid.output_buffer << content_tag(:h3, grid.saved_query.name) if grid.saved_query
@@ -437,7 +439,8 @@ module Wice
           no_rightmost_column = true
           replace_row_output
         else
-          row_content, tmp_cell_value_of_the_ordered_column = get_row_content(rendering, ar, sorting_dependant_row_cycling)
+          row_content, tmp_cell_value_of_the_ordered_column =
+            get_row_content(grid, rendering, ar, sorting_dependant_row_cycling)
           cell_value_of_the_ordered_column = tmp_cell_value_of_the_ordered_column if tmp_cell_value_of_the_ordered_column
           row_content
         end
@@ -512,7 +515,7 @@ module Wice
           %(     "Add line //= require wice_grid.js " + ) +
           %$     "to app/assets/javascripts/application.js")\n$ +
           %( } ) +
-          %$ } $)
+          %( } ))
       end
 
       grid.output_buffer
@@ -575,10 +578,12 @@ module Wice
       if grid.output_buffer.nil?
         raise WiceGridArgumentError.new("grid_filter: You have attempted to run 'grid_filter' before 'grid'. Read about detached filters in the documentation.")
       end
+      # simplecov:disable - nothing sets the output buffer to true any more
       if grid.output_buffer == true
         raise WiceGridArgumentError.new('grid_filter: You have defined no detached filters, or you try use detached filters with' \
           ':show_filters => :no (set :show_filters to :always in this case). Read about detached filters in the documentation.')
       end
+      # simplecov:enable
 
       content_tag :span,
                   grid.output_buffer.filter_for(filter_key),

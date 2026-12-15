@@ -13,24 +13,22 @@ end
 require 'rake'
 require 'rspec/core'
 require 'rspec/core/rake_task'
+require 'rubocop/rake_task'
 
 RSpec::Core::RakeTask.new(:spec)
+RuboCop::RakeTask.new
 
-desc 'Run RSpec with code coverage'
-task :coverage do
-  ENV['COVERAGE'] = 'true'
-  Rake::Task['spec'].execute
-end
+# The specs are always measured with SimpleCov, see spec/spec_helper.rb
 
-# Experimenting with documentation system we will keep both Yardoc and Rdoc for some time, plus Inch
+# Experimenting with documentation system we will keep both Yardoc and Rdoc for some time
 
 require 'yard'
 require 'yard/rake/yardoc_task'
 desc 'Generate YARDOC documentation for the plugin'
 YARD::Rake::YardocTask.new(:yardoc) do |t|
-  OTHER_PATHS = %w()
+  OTHER_PATHS = %w[]
   t.files   = ['lib/**/*.rb', OTHER_PATHS]
-  t.options = %w(--main=README.md --file TODO.md,CHANGELOG.md,SAVED_QUERIES_HOWTO.md,MIT-LICENSE)
+  t.options = %w[--main=README.md --file TODO.md,CHANGELOG.md,SAVED_QUERIES_HOWTO.md,MIT-LICENSE]
   t.stats_options = ['--list-undoc']
 end
 
@@ -46,4 +44,4 @@ Rake::RDocTask.new(:rdoc) do |rdoc|
   rdoc.rdoc_files.include('lib/**/*.rb')
 end
 
-task default: [:spec, :yardoc]
+task default: %i[spec rubocop]

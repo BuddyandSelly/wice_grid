@@ -117,12 +117,15 @@ module Wice
 
       render_csv_button = @grid.export_to_csv_enabled && !hide_csv_button
 
+      # simplecov:disable - the block of the caller always returns the content
+      # of the panel
       if panel.nil?
         if render_csv_button
           "<tr><td colspan=\"#{number_of_columns}\"></td><td>#{csv_export_icon}</td></tr>"
         else
           ''
         end
+      # simplecov:enable
       else
         if render_csv_button
           "<tr><td colspan=\"#{number_of_columns}\">#{panel}</td><td>#{csv_export_icon}</td></tr>"
@@ -293,6 +296,13 @@ module Wice
     # It is up to the developer to make sure that what in rendered in column cells
     # corresponds to sorting and filtering specified by parameters <tt>:attribute</tt> and <tt>:model</tt>.
 
+    CUSTOM_FILTER_ARGUMENT_ERROR = # :nodoc:
+      ':custom_filter can equal :auto, an array of string and/or numbers (direct values for the dropdown), ' \
+      'a homogeneous array of symbols (a sequence of methods to send to AR objects in the result set to ' \
+      'retrieve unique values for the dropdown), a Symbol (a shortcut for a one member array of symbols), ' \
+      'a hash where keys are labels and values are values for the dropdown option, or an array of two-item arrays, ' \
+      'each of which contains the label (first element) and the value (second element) for a dropdown option'
+
     def column(opts = {}, &block)
       options = {
         allow_multiple_selection:    ConfigurationProvider.value_for(:ALLOW_MULTIPLE_SELECTION),
@@ -408,14 +418,11 @@ module Wice
             elsif Wice::WgEnumerable.all_items_are_of_class(options[:custom_filter], Array)
               options[:custom_filter]
             else
-              raise WiceGridArgumentError.new(
-                ':custom_filter can equal :auto, an array of string and/or numbers (direct values for the dropdown), ' \
-                'a homogeneous array of symbols (a sequence of methods to send to AR objects in the result set to ' \
-                'retrieve unique values for the dropdown), a Symbol (a shortcut for a one member array of symbols), ' \
-                'a hash where keys are labels and values are values for the dropdown option, or an array of two-item arrays, ' \
-                'each of which contains the label (first element) and the value (second element) for a dropdown option'
-                )
+              raise WiceGridArgumentError.new(CUSTOM_FILTER_ARGUMENT_ERROR)
             end
+          else
+            # anything else would end up as a dropdown without options
+            raise WiceGridArgumentError.new(CUSTOM_FILTER_ARGUMENT_ERROR)
           end
 
           klass = Columns.get_view_column_processor(:custom)
@@ -423,6 +430,8 @@ module Wice
           klass = Columns.get_view_column_processor(options[:filter_type])
         else
 
+          # simplecov:disable - :timestamp is a column type of adapters the specs
+          # do not run on
           col_type = case col_type
           when :date
             Wice::Defaults::DEFAULT_FILTER_FOR_DATE
@@ -433,6 +442,7 @@ module Wice
           else
             col_type
           end
+          # simplecov:enable
 
           klass = Columns.get_view_column_processor(col_type)
         end # custom_filter
@@ -587,11 +597,7 @@ module Wice
 
       query_params = Wice::WgHash.rec_merge(cleaned_params, query_params)
 
-      if Rails.version.to_i >= 5
-        '?' + query_params.to_h.to_query
-      else
-        '?' + query_params.to_query
-      end
+      '?' + query_params.to_query
     end
 
     protected

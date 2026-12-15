@@ -15,20 +15,21 @@ Gem::Specification.new do |s|
   s.require_paths = ['lib']
   s.date          = '2016-06-15'
 
-  s.add_dependency 'activerecord',      ['> 3.2']
-  s.add_dependency 'kaminari',          ['~> 0.16']
-  s.add_dependency 'coffee-rails',      ['> 3.2']
+  s.required_ruby_version = '>= 3.2'
 
-  s.add_development_dependency('rake',  '~> 10.1')
-  s.add_development_dependency('rspec', '~> 3.2.0')
+  s.add_dependency 'actionpack',        ['>= 7.0']
+  s.add_dependency 'activerecord',      ['>= 7.0']
+  s.add_dependency 'coffee-rails',      ['>= 5.0']
+  # csv is not a default gem since Ruby 3.4, and the CSV export needs it
+  s.add_dependency 'csv',               ['>= 3.0']
+  s.add_dependency 'kaminari',          ['~> 1.2']
+  s.add_dependency 'railties',          ['>= 7.0']
 
-  s.add_development_dependency('bundler',   '~> 1.3')
-  s.add_development_dependency('simplecov', '~> 0.7')
-  s.add_development_dependency('coveralls', '~> 0.8.2')
-  s.add_development_dependency('codeclimate-test-reporter', '~> 0.4.7')
-  s.add_development_dependency('sqlite3',   '~> 1.3')
-
-  s.add_development_dependency('yard', '~> 0.8')
-  s.add_development_dependency('inch', '~> 0.6.4')
-  s.add_development_dependency('rdoc', '~> 4.2.0')
+  s.add_development_dependency('bundler',   '>= 2.4')
+  s.add_development_dependency('rake',      '~> 13.0')
+  s.add_development_dependency('rspec',     '~> 3.13')
+  s.add_development_dependency('rubocop',   '~> 1.90')
+  s.add_development_dependency('simplecov', '~> 1.1')
+  s.add_development_dependency('sqlite3',   '~> 2.0')
+  s.add_development_dependency('yard',      '~> 0.9')
 end

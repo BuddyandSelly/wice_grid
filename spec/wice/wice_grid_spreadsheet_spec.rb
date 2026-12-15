@@ -7,6 +7,6 @@ describe Wice::Spreadsheet do
   end
 
   it 'should add_row' do
-    spreadsheet << %w(hello world!)
+    spreadsheet << %w[hello world!]
   end
 end

@@ -29,6 +29,19 @@ describe Wice::TableColumnMatrix do
     expect(Dummy.columns).to include(table.get_column_in_default_model_class_by_column_name(:name))
   end
 
+  it 'reads the columns through the connection when with_connection is missing' do
+    # with_connection arrived in Rails 7.2. On 7.0 and 7.1 the matrix asks the
+    # connection the model already holds instead.
+    allow(Dummy).to receive(:respond_to?).and_call_original
+    allow(Dummy).to receive(:respond_to?).with(:with_connection).and_return(false)
+
+    table.default_model_class = Dummy
+
+    expect(table.get_column_in_default_model_class_by_column_name(:name)).to be_a(
+      ActiveRecord::ConnectionAdapters::Column
+    )
+  end
+
   it 'should get column not initialized' do
 
     expect { table.get_column_in_default_model_class_by_column_name(:name) }.to raise_error

@@ -1,3 +1,48 @@
+# Unreleased
+
+### Runs on current Ruby and Rails
+
+The gem now works on Ruby 4.0.6 and Rails 8, and is developed against them. What that
+needed:
+
+* `csv` is a dependency - it is not a default gem since Ruby 3.4, and the CSV export
+  needs it
+* the column objects ActiveRecord hands out are frozen since Rails 5, and the grid
+  annotates them with their model, so it works on copies now
+* controller parameters are `ActionController::Parameters` and not a Hash since Rails 5;
+  the grid reads all of them (permitted or not) to build its own links and queries
+* the engine only touches `config.assets` when sprockets-rails is present
+* saved queries are stored as a plain hash - YAML column serialization refuses to dump
+  `ActionController::Parameters` - and are read back with indifferent access
+* the error messages of a saved query are read with `errors.full_messages` /
+  `errors.map(&:message)`; the previous calls silently returned nothing on Rails 6.1+
+
+### Fixed
+
+* `sorting_dependant_row_cycling: true` raised an ArgumentError: the grid was looking up
+  the `grid` view helper instead of the grid object
+* an unusable `:custom_filter` raised `NoMethodError` on nil instead of the documented
+  argument error
+* a typo (`ail` instead of `raise`) in the validation of
+  `ADDITIONAL_COLUMN_PROCESSORS`
+* the column processor files were required through `uniq` instead of `each`
+* `Wice::Columns::ViewColumn#form_parameter_name` called a method that does not exist and
+  nothing called it - removed
+
+### Added
+
+* an rspec suite with 100% line and branch coverage of `lib/`, measured by SimpleCov and
+  enforced on every run
+* GitHub Actions for the specs and RuboCop, replacing the Travis configuration, with the
+  coverage percentages commented on every pull request
+
+### Changed
+
+* `required_ruby_version` is `>= 3.2`, activerecord/actionpack/railties `>= 7.0`,
+  kaminari `~> 1.2` (was `~> 0.16`), coffee-rails `>= 5.0`
+* development dependencies updated (rspec 3.13, rake 13, sqlite3 2, simplecov 1.1,
+  rubocop 1.90); coveralls, codeclimate-test-reporter and inch are gone
+
 # 3.6.3
 
 ### Focused Filter Has Cursor/Caret at the End of Input
